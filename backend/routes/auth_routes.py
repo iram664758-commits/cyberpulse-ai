@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from config.db import db
 from models.user_model import UserSignup, UserLogin
 from auth.auth_utils import hash_password, verify_password, create_access_token
+from auth.auth_dependency import get_current_user
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
@@ -46,4 +47,13 @@ def login(user: UserLogin):
         "message": "Login successful",
         "access_token": token,
         "token_type": "bearer"
+    }
+
+
+@router.get("/me")
+def get_me(current_user: dict = Depends(get_current_user)):
+    return {
+        "email": current_user["sub"],
+        "name": current_user["name"],
+        "role": current_user["role"]
     }
