@@ -1,0 +1,20 @@
+from fastapi import APIRouter, Depends
+from config.db import db
+from utils.log_generator import generate_fake_logs
+from auth.auth_dependency import get_current_user
+
+router = APIRouter(prefix="/api/logs", tags=["Logs"])
+
+logs_collection = db["logs"]
+
+@router.post("/generate")
+def generate_logs(count: int = 20, current_user: dict = Depends(get_current_user)):
+    new_logs = generate_fake_logs(count)
+    logs_collection.insert_many(new_logs)
+    return {"message": f"{count} fake logs generated"}
+
+
+@router.get("/")
+def get_logs(current_user: dict = Depends(get_current_user)):
+    logs = list(logs_collection.find({}, {"_id": 0}).sort("timestamp", -1).limit(100))
+    return logs
