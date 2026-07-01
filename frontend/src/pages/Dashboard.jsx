@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
+import { AlertTriangle, ShieldAlert } from "lucide-react";
 
 const severityColor = {
   low: "bg-blue-500",
@@ -11,6 +12,7 @@ const severityColor = {
 
 function Dashboard() {
   const [logs, setLogs] = useState([]);
+  const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -22,19 +24,34 @@ function Dashboard() {
       if (err.response?.status === 401) {
         navigate("/");
       }
-    } finally {
-      setLoading(false);
     }
+  };
+
+  const fetchAlerts = async () => {
+    try {
+      const res = await API.get("/logs/detect");
+      setAlerts(res.data);
+    } catch (err) {
+      if (err.response?.status === 401) {
+        navigate("/");
+      }
+    }
+  };
+
+  const loadAll = async () => {
+    setLoading(true);
+    await Promise.all([fetchLogs(), fetchAlerts()]);
+    setLoading(false);
   };
 
   const generateLogs = async () => {
     setLoading(true);
     await API.post("/logs/generate?count=20");
-    fetchLogs();
+    await loadAll();
   };
 
   useEffect(() => {
-    fetchLogs();
+    loadAll();
   }, []);
 
   const logout = () => {
@@ -73,6 +90,48 @@ function Dashboard() {
         ))}
       </div>
 
+      {/* Active Alerts Panel */}
+      <div className="bg-[#1a0f0f] border border-red-900/50 rounded-xl p-4 mb-6">
+        <div className="flex items-center gap-2 mb-3">
+          <ShieldAlert className="text-red-500" size={20} />
+          <h2 className="text-lg font-bold text-red-400">
+            Active Threat Alerts ({alerts.length})
+          </h2>
+        </div>
+
+        {alerts.length === 0 ? (
+          <p className="text-gray-500 text-sm">No active threats detected.</p>
+        ) : (
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {alerts.map((alert, idx) => (
+              <div
+                key={idx}
+                className="flex items-center justify-between bg-[#2a1414] border border-red-900/40 rounded p-3"
+              >
+                <div className="flex items-center gap-3">
+                  <AlertTriangle
+                    className={
+                      alert.severity === "critical" ? "text-red-500" : "text-orange-400"
+                    }
+                    size={18}
+                  />
+                  <div>
+                    <p className="text-sm font-semibold">{alert.message}</p>
+                    <p className="text-xs text-gray-500">{alert.type} · {alert.source}</p>
+                  </div>
+                </div>
+                <span
+                  className={`px-2 py-1 rounded text-xs font-semibold ${severityColor[alert.severity]}`}
+                >
+                  {alert.severity.toUpperCase()}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Logs Table */}
       <div className="bg-[#0F2A4A] rounded-xl border border-blue-900 overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-[#123156] text-gray-300">
