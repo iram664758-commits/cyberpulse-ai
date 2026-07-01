@@ -1,0 +1,49 @@
+from fastapi import APIRouter, HTTPException
+from config.db import db
+from models.user_model import UserSignup, UserLogin
+from auth.auth_utils import hash_password, verify_password, create_access_token
+
+router = APIRouter(prefix="/api/auth", tags=["Auth"])
+
+users_collection = db["users"]
+
+@router.post("/signup")
+def signup(user: UserSignup):
+    existing_user = users_collection.find_one({"email": user.email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+
+    hashed_pw = hash_password(user.password)
+
+    new_user = {
+        "name": user.name,
+        "email": user.email,
+        "password": hashed_pw,
+        "role": "user"
+    }
+
+    users_collection.insert_one(new_user)
+
+    return {"message": "User registered successfully"}
+
+
+@router.post("/login")
+def login(user: UserLogin):
+    existing_user = users_collection.find_one({"email": user.email})
+    if not existing_user:
+        raise HTTPException(status_code=400, detail="Invalid email or password")
+
+    if not verify_password(user.password, existing_user["password"]):
+        raise HTTPException(status_code=400, detail="Invalid email or password")
+
+    token = create_access_token({
+        "sub": existing_user["email"],
+        "name": existing_user["name"],
+        "role": existing_user["role"]
+    })
+
+    return {
+        "message": "Login successful",
+        "access_token": token,
+        "token_type": "bearer"
+    }
