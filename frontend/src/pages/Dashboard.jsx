@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ShieldAlert } from "lucide-react";
+import ThreatCharts from "../components/ThreatCharts";
 
 const severityColor = {
   low: "bg-blue-500",
@@ -89,6 +90,8 @@ function Dashboard() {
           </div>
         ))}
       </div>
+
+      <ThreatCharts logs={logs} />
 
       {/* Active Alerts Panel */}
       <div className="bg-[#1a0f0f] border border-red-900/50 rounded-xl p-4 mb-6">
