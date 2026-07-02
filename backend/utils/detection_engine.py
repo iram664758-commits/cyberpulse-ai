@@ -1,19 +1,14 @@
 from collections import defaultdict
+from utils.mitre_mapping import get_mitre_info
 
 HIGH_RISK_SEVERITIES = ["high", "critical"]
 
 def analyze_logs(logs):
-    """
-    Takes a list of log dicts and returns a list of alert dicts.
-    Rules:
-    1. Any single log with severity high/critical is flagged as an alert.
-    2. Any IP with 3+ 'Failed Login' events is flagged as a brute-force alert.
-    """
     alerts = []
 
-    # Rule 1: flag high/critical severity logs directly
     for log in logs:
         if log["severity"] in HIGH_RISK_SEVERITIES:
+            mitre = get_mitre_info(log["event"])
             alerts.append({
                 "type": "Severity Alert",
                 "message": f"{log['event']} detected from {log['ip']}",
@@ -21,9 +16,11 @@ def analyze_logs(logs):
                 "ip": log["ip"],
                 "source": log["source"],
                 "timestamp": log["timestamp"],
+                "mitre_id": mitre["technique_id"],
+                "mitre_name": mitre["technique_name"],
+                "mitre_tactic": mitre["tactic"],
             })
 
-    # Rule 2: brute-force detection (same IP, 3+ failed logins)
     failed_login_counts = defaultdict(int)
     for log in logs:
         if log["event"] == "Failed Login":
@@ -31,6 +28,7 @@ def analyze_logs(logs):
 
     for ip, count in failed_login_counts.items():
         if count >= 3:
+            mitre = get_mitre_info("Brute Force Attack")
             alerts.append({
                 "type": "Brute Force Pattern",
                 "message": f"{count} failed login attempts detected from {ip}",
@@ -38,6 +36,9 @@ def analyze_logs(logs):
                 "ip": ip,
                 "source": "auth",
                 "timestamp": None,
+                "mitre_id": mitre["technique_id"],
+                "mitre_name": mitre["technique_name"],
+                "mitre_tactic": mitre["tactic"],
             })
 
     return alerts
