@@ -118,9 +118,17 @@ function Dashboard() {
                     }
                     size={18}
                   />
-                  <div>
+                 <div>
                     <p className="text-sm font-semibold">{alert.message}</p>
-                    <p className="text-xs text-gray-500">{alert.type} · {alert.source}</p>
+                    <p className="text-xs text-gray-500">
+                      {alert.type} · {alert.source}
+                    </p>
+                    {alert.mitre_id && (
+                      <p className="text-xs text-cyan-400 mt-1 font-mono">
+                        {alert.mitre_id} — {alert.mitre_name}{" "}
+                        <span className="text-gray-500">({alert.mitre_tactic})</span>
+                      </p>
+                    )}
                   </div>
                 </div>
                 <span
