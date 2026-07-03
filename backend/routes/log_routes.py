@@ -2,11 +2,13 @@ from fastapi import APIRouter, Depends
 from config.db import db
 from utils.log_generator import generate_fake_logs
 from utils.detection_engine import analyze_logs
+from utils.ai_analyzer import analyze_incident
 from auth.auth_dependency import get_current_user
 
 router = APIRouter(prefix="/api/logs", tags=["Logs"])
 
 logs_collection = db["logs"]
+
 
 @router.post("/generate")
 def generate_logs(count: int = 20, current_user: dict = Depends(get_current_user)):
@@ -26,3 +28,9 @@ def detect_threats(current_user: dict = Depends(get_current_user)):
     logs = list(logs_collection.find({}, {"_id": 0}).sort("timestamp", -1).limit(200))
     alerts = analyze_logs(logs)
     return alerts
+
+
+@router.post("/analyze")
+def analyze_alert(alert: dict, current_user: dict = Depends(get_current_user)):
+    result = analyze_incident(alert)
+    return result
