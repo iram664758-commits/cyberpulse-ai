@@ -58,6 +58,7 @@ def get_geo_alerts(current_user: dict = Depends(get_current_user)):
                 "lat": geo["lat"],
                 "lon": geo["lon"],
                 "country": geo["country"],
+                "country_code": geo["country_code"],
                 "city": geo["city"],
             })
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ShieldAlert, Sparkles, Loader2 } from "lucide-react";
+import { AlertTriangle, ShieldAlert, Sparkles, Loader2, Map } from "lucide-react";
 import ThreatCharts from "../components/ThreatCharts";
 
 const severityColor = {
@@ -15,8 +15,8 @@ function Dashboard() {
   const [logs, setLogs] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [analyzing, setAnalyzing] = useState(null); // index of alert being analyzed
-  const [analysisResults, setAnalysisResults] = useState({}); // { idx: result }
+  const [analyzing, setAnalyzing] = useState(null);
+  const [analysisResults, setAnalysisResults] = useState({});
   const navigate = useNavigate();
 
   const fetchLogs = async () => {
@@ -83,6 +83,13 @@ function Dashboard() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-blue-400">CyberPulse AI — SOC Dashboard</h1>
         <div className="flex gap-3">
+          <button
+            onClick={() => navigate("/threat-map")}
+            className="flex items-center gap-2 bg-cyan-700 hover:bg-cyan-600 px-4 py-2 rounded font-semibold"
+          >
+            <Map size={16} />
+            Threat Map
+          </button>
           <button
             onClick={generateLogs}
             className="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded font-semibold"
