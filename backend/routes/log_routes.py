@@ -3,6 +3,7 @@ from config.db import db
 from utils.log_generator import generate_fake_logs
 from utils.detection_engine import analyze_logs
 from utils.ai_analyzer import analyze_incident
+from utils.geo_lookup import get_geo_location
 from auth.auth_dependency import get_current_user
 
 router = APIRouter(prefix="/api/logs", tags=["Logs"])
@@ -34,3 +35,30 @@ def detect_threats(current_user: dict = Depends(get_current_user)):
 def analyze_alert(alert: dict, current_user: dict = Depends(get_current_user)):
     result = analyze_incident(alert)
     return result
+
+
+@router.get("/geo")
+def get_geo_alerts(current_user: dict = Depends(get_current_user)):
+    logs = list(logs_collection.find({}, {"_id": 0}).sort("timestamp", -1).limit(50))
+
+    geo_data = []
+    seen_ips = {}
+
+    for log in logs:
+        ip = log["ip"]
+        if ip not in seen_ips:
+            seen_ips[ip] = get_geo_location(ip)
+
+        geo = seen_ips[ip]
+        if geo["lat"] is not None:
+            geo_data.append({
+                "ip": ip,
+                "event": log["event"],
+                "severity": log["severity"],
+                "lat": geo["lat"],
+                "lon": geo["lon"],
+                "country": geo["country"],
+                "city": geo["city"],
+            })
+
+    return geo_data
