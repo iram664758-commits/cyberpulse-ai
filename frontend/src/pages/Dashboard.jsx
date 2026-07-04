@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ShieldAlert, Sparkles, Loader2 } from "lucide-react";
 import ThreatCharts from "../components/ThreatCharts";
 
 const severityColor = {
@@ -15,6 +15,8 @@ function Dashboard() {
   const [logs, setLogs] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [analyzing, setAnalyzing] = useState(null); // index of alert being analyzed
+  const [analysisResults, setAnalysisResults] = useState({}); // { idx: result }
   const navigate = useNavigate();
 
   const fetchLogs = async () => {
@@ -22,9 +24,7 @@ function Dashboard() {
       const res = await API.get("/logs/");
       setLogs(res.data);
     } catch (err) {
-      if (err.response?.status === 401) {
-        navigate("/");
-      }
+      if (err.response?.status === 401) navigate("/");
     }
   };
 
@@ -33,9 +33,7 @@ function Dashboard() {
       const res = await API.get("/logs/detect");
       setAlerts(res.data);
     } catch (err) {
-      if (err.response?.status === 401) {
-        navigate("/");
-      }
+      if (err.response?.status === 401) navigate("/");
     }
   };
 
@@ -48,7 +46,27 @@ function Dashboard() {
   const generateLogs = async () => {
     setLoading(true);
     await API.post("/logs/generate?count=20");
+    setAnalysisResults({});
     await loadAll();
+  };
+
+  const runAnalysis = async (alert, idx) => {
+    setAnalyzing(idx);
+    try {
+      const res = await API.post("/logs/analyze", alert);
+      setAnalysisResults((prev) => ({ ...prev, [idx]: res.data }));
+    } catch (err) {
+      setAnalysisResults((prev) => ({
+        ...prev,
+        [idx]: {
+          summary: "Analysis failed",
+          risk_explanation: "Could not reach AI service. Try again.",
+          remediation_steps: [],
+        },
+      }));
+    } finally {
+      setAnalyzing(null);
+    }
   };
 
   useEffect(() => {
@@ -105,37 +123,85 @@ function Dashboard() {
         {alerts.length === 0 ? (
           <p className="text-gray-500 text-sm">No active threats detected.</p>
         ) : (
-          <div className="space-y-2 max-h-64 overflow-y-auto">
+          <div className="space-y-2 max-h-[32rem] overflow-y-auto">
             {alerts.map((alert, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between bg-[#2a1414] border border-red-900/40 rounded p-3"
+                className="bg-[#2a1414] border border-red-900/40 rounded p-3"
               >
-                <div className="flex items-center gap-3">
-                  <AlertTriangle
-                    className={
-                      alert.severity === "critical" ? "text-red-500" : "text-orange-400"
-                    }
-                    size={18}
-                  />
-                 <div>
-                    <p className="text-sm font-semibold">{alert.message}</p>
-                    <p className="text-xs text-gray-500">
-                      {alert.type} · {alert.source}
-                    </p>
-                    {alert.mitre_id && (
-                      <p className="text-xs text-cyan-400 mt-1 font-mono">
-                        {alert.mitre_id} — {alert.mitre_name}{" "}
-                        <span className="text-gray-500">({alert.mitre_tactic})</span>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <AlertTriangle
+                      className={
+                        alert.severity === "critical" ? "text-red-500" : "text-orange-400"
+                      }
+                      size={18}
+                    />
+                    <div>
+                      <p className="text-sm font-semibold">{alert.message}</p>
+                      <p className="text-xs text-gray-500">
+                        {alert.type} · {alert.source}
                       </p>
-                    )}
+                      {alert.mitre_id && (
+                        <p className="text-xs text-cyan-400 mt-1 font-mono">
+                          {alert.mitre_id} — {alert.mitre_name}{" "}
+                          <span className="text-gray-500">({alert.mitre_tactic})</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-semibold ${severityColor[alert.severity]}`}
+                    >
+                      {alert.severity.toUpperCase()}
+                    </span>
+                    <button
+                      onClick={() => runAnalysis(alert, idx)}
+                      disabled={analyzing === idx}
+                      className="flex items-center gap-1 bg-cyan-700 hover:bg-cyan-600 disabled:opacity-50 text-xs font-semibold px-3 py-1.5 rounded"
+                    >
+                      {analyzing === idx ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <Sparkles size={14} />
+                      )}
+                      {analyzing === idx ? "Analyzing..." : "AI Analyze"}
+                    </button>
                   </div>
                 </div>
-                <span
-                  className={`px-2 py-1 rounded text-xs font-semibold ${severityColor[alert.severity]}`}
-                >
-                  {alert.severity.toUpperCase()}
-                </span>
+
+                {analysisResults[idx] && (
+                  <div className="mt-3 pt-3 border-t border-red-900/40 bg-[#1a0f0f] rounded p-3">
+                    <p className="text-xs text-cyan-300 font-semibold uppercase mb-1">
+                      AI Summary
+                    </p>
+                    <p className="text-sm text-gray-200 mb-2">
+                      {analysisResults[idx].summary}
+                    </p>
+
+                    <p className="text-xs text-cyan-300 font-semibold uppercase mb-1">
+                      Risk Explanation
+                    </p>
+                    <p className="text-sm text-gray-300 mb-2">
+                      {analysisResults[idx].risk_explanation}
+                    </p>
+
+                    {analysisResults[idx].remediation_steps?.length > 0 && (
+                      <>
+                        <p className="text-xs text-cyan-300 font-semibold uppercase mb-1">
+                          Recommended Remediation
+                        </p>
+                        <ul className="list-disc list-inside text-sm text-gray-300 space-y-0.5">
+                          {analysisResults[idx].remediation_steps.map((step, i) => (
+                            <li key={i}>{step}</li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
