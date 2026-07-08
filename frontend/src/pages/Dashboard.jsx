@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ShieldAlert, Sparkles, Loader2, Map, Bot } from "lucide-react";
+import { AlertTriangle, ShieldAlert, Sparkles, Loader2, Map, Bot, Zap, Radio } from "lucide-react";
 import ThreatCharts from "../components/ThreatCharts";
 
 const severityColor = {
@@ -17,7 +17,9 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(null);
   const [analysisResults, setAnalysisResults] = useState({});
+  const [liveConnected, setLiveConnected] = useState(false);
   const navigate = useNavigate();
+  const wsRef = useRef(null);
 
   const fetchLogs = async () => {
     try {
@@ -71,6 +73,27 @@ function Dashboard() {
 
   useEffect(() => {
     loadAll();
+
+    const token = localStorage.getItem("cyberpulse_token");
+    if (!token) return;
+
+    const ws = new WebSocket(`ws://127.0.0.1:8000/ws/logs?token=${token}`);
+    wsRef.current = ws;
+
+    ws.onopen = () => setLiveConnected(true);
+    ws.onclose = () => setLiveConnected(false);
+    ws.onerror = () => setLiveConnected(false);
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.type === "new_logs") {
+        loadAll();
+      }
+    };
+
+    return () => {
+      ws.close();
+    };
   }, []);
 
   const logout = () => {
@@ -81,8 +104,19 @@ function Dashboard() {
   return (
     <div className="min-h-screen bg-[#081B33] text-white p-6">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold text-blue-400">CyberPulse AI — SOC Dashboard</h1>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
+          <h1 className="text-3xl font-bold text-blue-400">CyberPulse AI — SOC Dashboard</h1>
+          <div className="flex items-center gap-1.5 text-xs">
+            <Radio
+              size={14}
+              className={liveConnected ? "text-green-400 animate-pulse" : "text-gray-600"}
+            />
+            <span className={liveConnected ? "text-green-400" : "text-gray-600"}>
+              {liveConnected ? "Live" : "Offline"}
+            </span>
+          </div>
+        </div>
+        <div className="flex gap-3 flex-wrap">
           <button
             onClick={() => navigate("/threat-map")}
             className="flex items-center gap-2 bg-cyan-700 hover:bg-cyan-600 px-4 py-2 rounded font-semibold"
@@ -96,6 +130,13 @@ function Dashboard() {
           >
             <Bot size={16} />
             SOC Assistant
+          </button>
+          <button
+            onClick={() => navigate("/incident-response")}
+            className="flex items-center gap-2 bg-cyan-700 hover:bg-cyan-600 px-4 py-2 rounded font-semibold"
+          >
+            <Zap size={16} />
+            Incident Response
           </button>
           <button
             onClick={generateLogs}

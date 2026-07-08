@@ -5,6 +5,7 @@ from utils.detection_engine import analyze_logs
 from utils.ai_analyzer import analyze_incident
 from utils.geo_lookup import get_geo_location
 from utils.response_engine import process_alerts_for_response
+from utils.ws_manager import manager
 from auth.auth_dependency import get_current_user
 
 router = APIRouter(prefix="/api/logs", tags=["Logs"])
@@ -13,9 +14,10 @@ logs_collection = db["logs"]
 
 
 @router.post("/generate")
-def generate_logs(count: int = 20, current_user: dict = Depends(get_current_user)):
+async def generate_logs(count: int = 20, current_user: dict = Depends(get_current_user)):
     new_logs = generate_fake_logs(count)
     logs_collection.insert_many(new_logs)
+    await manager.broadcast({"type": "new_logs", "count": count})
     return {"message": f"{count} fake logs generated"}
 
 
