@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ShieldAlert, Sparkles, Loader2, Map } from "lucide-react";
+import { AlertTriangle, ShieldAlert, Sparkles, Loader2, Map, Bot } from "lucide-react";
 import ThreatCharts from "../components/ThreatCharts";
 
 const severityColor = {
@@ -89,6 +89,13 @@ function Dashboard() {
           >
             <Map size={16} />
             Threat Map
+          </button>
+          <button
+            onClick={() => navigate("/chat-assistant")}
+            className="flex items-center gap-2 bg-cyan-700 hover:bg-cyan-600 px-4 py-2 rounded font-semibold"
+          >
+            <Bot size={16} />
+            SOC Assistant
           </button>
           <button
             onClick={generateLogs}

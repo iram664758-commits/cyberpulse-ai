@@ -3,6 +3,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import ThreatMapPage from "./pages/ThreatMapPage";
+import ChatAssistant from "./pages/ChatAssistant";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -24,6 +25,14 @@ function App() {
           element={
             <ProtectedRoute>
               <ThreatMapPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/chat-assistant"
+          element={
+            <ProtectedRoute>
+              <ChatAssistant />
             </ProtectedRoute>
           }
         />
