@@ -1,1 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
 @import "tailwindcss";
+
+@theme {
+  --color-void: #070B12;
+  --color-surface: #0E141D;
+  --color-surface-alt: #141C28;
+  --color-line: #1C2836;
+  --color-ink: #E7ECF3;
+  --color-ink-dim: #7C8BA0;
+  --color-signal: #2DD4C8;
+  --color-ai: #A78BFA;
+  --color-secure: #34D399;
+  --color-warning: #FBBF24;
+  --color-critical: #F0546B;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+body {
+  background-color: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+/* Bracket-corner HUD panel — the signature element */
+.hud-panel {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+.hud-panel::before,
+.hud-panel::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+.hud-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--color-signal);
+  border-left: 2px solid var(--color-signal);
+}
+.hud-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--color-signal);
+  border-right: 2px solid var(--color-signal);
+}
+
+/* Animated signal scan strip */
+@keyframes scan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+.signal-strip {
+  position: relative;
+  height: 2px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+.signal-strip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--color-signal), transparent);
+  animation: scan 3s linear infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+/* Subtle grid texture for backgrounds */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(45, 212, 200, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 212, 200, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Utility fonts */
+.font-display { font-family: var(--font-display); }
+.font-mono { font-family: var(--font-mono); }

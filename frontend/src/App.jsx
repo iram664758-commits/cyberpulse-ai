@@ -4,7 +4,8 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import ThreatMapPage from "./pages/ThreatMapPage";
 import ChatAssistant from "./pages/ChatAssistant";
-import IncidentResponse from "./pages/IncidentResponse";
+import IncidentTickets from "./pages/IncidentTickets";
+import BlockedIPs from "./pages/BlockedIPs";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -38,10 +39,18 @@ function App() {
           }
         />
         <Route
-          path="/incident-response"
+          path="/incident-tickets"
           element={
             <ProtectedRoute>
-              <IncidentResponse />
+              <IncidentTickets />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/blocked-ips"
+          element={
+            <ProtectedRoute>
+              <BlockedIPs />
             </ProtectedRoute>
           }
         />

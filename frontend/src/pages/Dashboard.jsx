@@ -1,14 +1,15 @@
 import { useEffect, useState, useRef } from "react";
 import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ShieldAlert, Sparkles, Loader2, Map, Bot, Zap, Radio } from "lucide-react";
+import { AlertTriangle, ShieldAlert, Sparkles, Loader2, Radio, LayoutDashboard } from "lucide-react";
 import ThreatCharts from "../components/ThreatCharts";
+import AppLayout from "../components/AppLayout";
 
-const severityColor = {
-  low: "bg-blue-500",
-  medium: "bg-yellow-500",
-  high: "bg-orange-500",
-  critical: "bg-red-600",
+const severityBadge = {
+  low: "text-signal border-signal/40 bg-signal/10",
+  medium: "text-warning border-warning/30 bg-warning/5",
+  high: "text-warning border-warning/50 bg-warning/15",
+  critical: "text-critical border-critical/50 bg-critical/15",
 };
 
 function Dashboard() {
@@ -96,221 +97,202 @@ function Dashboard() {
     };
   }, []);
 
-  const logout = () => {
-    localStorage.removeItem("cyberpulse_token");
-    navigate("/");
-  };
-
   return (
-    <div className="min-h-screen bg-[#081B33] text-white p-6">
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold text-blue-400">CyberPulse AI — SOC Dashboard</h1>
-          <div className="flex items-center gap-1.5 text-xs">
-            <Radio
-              size={14}
-              className={liveConnected ? "text-green-400 animate-pulse" : "text-gray-600"}
-            />
-            <span className={liveConnected ? "text-green-400" : "text-gray-600"}>
-              {liveConnected ? "Live" : "Offline"}
-            </span>
+    <AppLayout>
+      <div className="text-ink p-8">
+        <div className="flex justify-between items-start mb-1">
+          <div className="flex items-center gap-3">
+            <LayoutDashboard className="text-signal" size={22} />
+            <h1 className="font-display text-2xl font-semibold text-ink">
+              SOC Dashboard
+            </h1>
+            <div className="flex items-center gap-1.5 ml-2">
+              <Radio
+                size={12}
+                className={liveConnected ? "text-secure pulse-dot" : "text-ink-dim"}
+              />
+              <span
+                className={`font-mono text-[10px] uppercase tracking-wider ${
+                  liveConnected ? "text-secure" : "text-ink-dim"
+                }`}
+              >
+                {liveConnected ? "Live" : "Offline"}
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="flex gap-3 flex-wrap">
-          <button
-            onClick={() => navigate("/threat-map")}
-            className="flex items-center gap-2 bg-cyan-700 hover:bg-cyan-600 px-4 py-2 rounded font-semibold"
-          >
-            <Map size={16} />
-            Threat Map
-          </button>
-          <button
-            onClick={() => navigate("/chat-assistant")}
-            className="flex items-center gap-2 bg-cyan-700 hover:bg-cyan-600 px-4 py-2 rounded font-semibold"
-          >
-            <Bot size={16} />
-            SOC Assistant
-          </button>
-          <button
-            onClick={() => navigate("/incident-response")}
-            className="flex items-center gap-2 bg-cyan-700 hover:bg-cyan-600 px-4 py-2 rounded font-semibold"
-          >
-            <Zap size={16} />
-            Incident Response
-          </button>
           <button
             onClick={generateLogs}
-            className="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded font-semibold"
+            className="bg-signal/10 hover:bg-signal/20 border border-signal/40 text-signal px-4 py-2 font-mono text-xs tracking-wide"
           >
-            Generate New Logs
-          </button>
-          <button
-            onClick={logout}
-            className="bg-red-600 hover:bg-red-500 px-4 py-2 rounded font-semibold"
-          >
-            Logout
+            GENERATE NEW LOGS
           </button>
         </div>
-      </div>
+        <p className="text-ink-dim text-sm font-mono mb-4">
+          Real-time security event monitoring
+        </p>
+        <div className="signal-strip mb-6" />
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        {["low", "medium", "high", "critical"].map((sev) => (
-          <div key={sev} className="bg-[#0F2A4A] p-4 rounded-xl border border-blue-900">
-            <p className="text-gray-400 text-sm capitalize">{sev} severity</p>
-            <p className="text-2xl font-bold">
-              {logs.filter((l) => l.severity === sev).length}
-            </p>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          {["low", "medium", "high", "critical"].map((sev) => (
+            <div key={sev} className="hud-panel p-4">
+              <p className="text-ink-dim text-xs font-mono uppercase tracking-wider">
+                {sev} severity
+              </p>
+              <p className="text-3xl font-display font-semibold text-ink mt-1">
+                {logs.filter((l) => l.severity === sev).length}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <ThreatCharts logs={logs} />
+
+        {/* Active Alerts Panel */}
+        <div className="hud-panel p-4 mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <ShieldAlert className="text-critical" size={18} />
+            <h2 className="font-mono text-sm font-semibold text-critical uppercase tracking-wider">
+              Active Threat Alerts · {alerts.length}
+            </h2>
           </div>
-        ))}
-      </div>
 
-      <ThreatCharts logs={logs} />
-
-      {/* Active Alerts Panel */}
-      <div className="bg-[#1a0f0f] border border-red-900/50 rounded-xl p-4 mb-6">
-        <div className="flex items-center gap-2 mb-3">
-          <ShieldAlert className="text-red-500" size={20} />
-          <h2 className="text-lg font-bold text-red-400">
-            Active Threat Alerts ({alerts.length})
-          </h2>
-        </div>
-
-        {alerts.length === 0 ? (
-          <p className="text-gray-500 text-sm">No active threats detected.</p>
-        ) : (
-          <div className="space-y-2 max-h-[32rem] overflow-y-auto">
-            {alerts.map((alert, idx) => (
-              <div
-                key={idx}
-                className="bg-[#2a1414] border border-red-900/40 rounded p-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <AlertTriangle
-                      className={
-                        alert.severity === "critical" ? "text-red-500" : "text-orange-400"
-                      }
-                      size={18}
-                    />
-                    <div>
-                      <p className="text-sm font-semibold">{alert.message}</p>
-                      <p className="text-xs text-gray-500">
-                        {alert.type} · {alert.source}
-                      </p>
-                      {alert.mitre_id && (
-                        <p className="text-xs text-cyan-400 mt-1 font-mono">
-                          {alert.mitre_id} — {alert.mitre_name}{" "}
-                          <span className="text-gray-500">({alert.mitre_tactic})</span>
+          {alerts.length === 0 ? (
+            <p className="text-ink-dim text-sm font-mono">No active threats detected.</p>
+          ) : (
+            <div className="space-y-2 max-h-[32rem] overflow-y-auto">
+              {alerts.map((alert, idx) => (
+                <div
+                  key={idx}
+                  className="border border-line bg-surface-alt p-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <AlertTriangle
+                        className={
+                          alert.severity === "critical" ? "text-critical" : "text-warning"
+                        }
+                        size={16}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm text-ink truncate">{alert.message}</p>
+                        <p className="text-xs text-ink-dim font-mono">
+                          {alert.type} · {alert.source}
                         </p>
-                      )}
+                        {alert.mitre_id && (
+                          <p className="text-xs text-signal font-mono mt-1">
+                            {alert.mitre_id} — {alert.mitre_name}{" "}
+                            <span className="text-ink-dim">({alert.mitre_tactic})</span>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`px-2 py-0.5 border font-mono text-[10px] tracking-wider uppercase ${severityBadge[alert.severity]}`}
+                      >
+                        {alert.severity}
+                      </span>
+                      <button
+                        onClick={() => runAnalysis(alert, idx)}
+                        disabled={analyzing === idx}
+                        className="flex items-center gap-1 bg-ai/10 hover:bg-ai/20 border border-ai/40 disabled:opacity-50 text-ai text-[10px] font-mono px-2 py-1 tracking-wide"
+                      >
+                        {analyzing === idx ? (
+                          <Loader2 size={12} className="animate-spin" />
+                        ) : (
+                          <Sparkles size={12} />
+                        )}
+                        {analyzing === idx ? "ANALYZING" : "AI ANALYZE"}
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-semibold ${severityColor[alert.severity]}`}
-                    >
-                      {alert.severity.toUpperCase()}
-                    </span>
-                    <button
-                      onClick={() => runAnalysis(alert, idx)}
-                      disabled={analyzing === idx}
-                      className="flex items-center gap-1 bg-cyan-700 hover:bg-cyan-600 disabled:opacity-50 text-xs font-semibold px-3 py-1.5 rounded"
-                    >
-                      {analyzing === idx ? (
-                        <Loader2 size={14} className="animate-spin" />
-                      ) : (
-                        <Sparkles size={14} />
+                  {analysisResults[idx] && (
+                    <div className="mt-3 pt-3 border-t border-line">
+                      <p className="text-[10px] text-ai font-mono uppercase tracking-wider mb-1">
+                        AI Summary
+                      </p>
+                      <p className="text-sm text-ink mb-2">
+                        {analysisResults[idx].summary}
+                      </p>
+
+                      <p className="text-[10px] text-ai font-mono uppercase tracking-wider mb-1">
+                        Risk Explanation
+                      </p>
+                      <p className="text-sm text-ink-dim mb-2">
+                        {analysisResults[idx].risk_explanation}
+                      </p>
+
+                      {analysisResults[idx].remediation_steps?.length > 0 && (
+                        <>
+                          <p className="text-[10px] text-ai font-mono uppercase tracking-wider mb-1">
+                            Recommended Remediation
+                          </p>
+                          <ul className="list-disc list-inside text-sm text-ink-dim space-y-0.5">
+                            {analysisResults[idx].remediation_steps.map((step, i) => (
+                              <li key={i}>{step}</li>
+                            ))}
+                          </ul>
+                        </>
                       )}
-                      {analyzing === idx ? "Analyzing..." : "AI Analyze"}
-                    </button>
-                  </div>
+                    </div>
+                  )}
                 </div>
+              ))}
+            </div>
+          )}
+        </div>
 
-                {analysisResults[idx] && (
-                  <div className="mt-3 pt-3 border-t border-red-900/40 bg-[#1a0f0f] rounded p-3">
-                    <p className="text-xs text-cyan-300 font-semibold uppercase mb-1">
-                      AI Summary
-                    </p>
-                    <p className="text-sm text-gray-200 mb-2">
-                      {analysisResults[idx].summary}
-                    </p>
-
-                    <p className="text-xs text-cyan-300 font-semibold uppercase mb-1">
-                      Risk Explanation
-                    </p>
-                    <p className="text-sm text-gray-300 mb-2">
-                      {analysisResults[idx].risk_explanation}
-                    </p>
-
-                    {analysisResults[idx].remediation_steps?.length > 0 && (
-                      <>
-                        <p className="text-xs text-cyan-300 font-semibold uppercase mb-1">
-                          Recommended Remediation
-                        </p>
-                        <ul className="list-disc list-inside text-sm text-gray-300 space-y-0.5">
-                          {analysisResults[idx].remediation_steps.map((step, i) => (
-                            <li key={i}>{step}</li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Logs Table */}
-      <div className="bg-[#0F2A4A] rounded-xl border border-blue-900 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-[#123156] text-gray-300">
-            <tr>
-              <th className="p-3 text-left">Severity</th>
-              <th className="p-3 text-left">Event</th>
-              <th className="p-3 text-left">Source</th>
-              <th className="p-3 text-left">IP Address</th>
-              <th className="p-3 text-left">Timestamp</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+        {/* Logs Table */}
+        <div className="hud-panel overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-surface-alt text-ink-dim font-mono text-[10px] uppercase tracking-wider">
               <tr>
-                <td colSpan="5" className="p-4 text-center text-gray-400">
-                  Loading logs...
-                </td>
+                <th className="p-3 text-left">Severity</th>
+                <th className="p-3 text-left">Event</th>
+                <th className="p-3 text-left">Source</th>
+                <th className="p-3 text-left">IP Address</th>
+                <th className="p-3 text-left">Timestamp</th>
               </tr>
-            ) : logs.length === 0 ? (
-              <tr>
-                <td colSpan="5" className="p-4 text-center text-gray-400">
-                  No logs yet — click "Generate New Logs"
-                </td>
-              </tr>
-            ) : (
-              logs.map((log, idx) => (
-                <tr key={idx} className="border-t border-blue-900 hover:bg-[#123156]">
-                  <td className="p-3">
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-semibold ${severityColor[log.severity]}`}
-                    >
-                      {log.severity.toUpperCase()}
-                    </span>
-                  </td>
-                  <td className="p-3">{log.event}</td>
-                  <td className="p-3 text-gray-400">{log.source}</td>
-                  <td className="p-3 text-gray-400">{log.ip}</td>
-                  <td className="p-3 text-gray-400">
-                    {new Date(log.timestamp).toLocaleString()}
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="5" className="p-4 text-center text-ink-dim font-mono text-sm">
+                    Loading logs...
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : logs.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className="p-4 text-center text-ink-dim font-mono text-sm">
+                    No logs yet — click "Generate New Logs"
+                  </td>
+                </tr>
+              ) : (
+                logs.map((log, idx) => (
+                  <tr key={idx} className="border-t border-line hover:bg-surface-alt">
+                    <td className="p-3">
+                      <span
+                        className={`px-2 py-0.5 border font-mono text-[10px] tracking-wider uppercase ${severityBadge[log.severity]}`}
+                      >
+                        {log.severity}
+                      </span>
+                    </td>
+                    <td className="p-3 text-ink">{log.event}</td>
+                    <td className="p-3 text-ink-dim font-mono text-xs">{log.source}</td>
+                    <td className="p-3 text-ink-dim font-mono text-xs">{log.ip}</td>
+                    <td className="p-3 text-ink-dim font-mono text-xs">
+                      {new Date(log.timestamp).toLocaleString()}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </AppLayout>
   );
 }
 

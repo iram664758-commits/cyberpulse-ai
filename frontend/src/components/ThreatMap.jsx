@@ -4,18 +4,18 @@ import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps
 const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
 const severityColor = {
-  low: "#3B82F6",
-  medium: "#EAB308",
-  high: "#F97316",
-  critical: "#DC2626",
+  low: "#2DD4C8",
+  medium: "#FBBF24",
+  high: "#F0546B99",
+  critical: "#F0546B",
 };
 
 function ThreatMap({ points }) {
   const [hovered, setHovered] = useState(null);
 
   return (
-    <div className="bg-[#0F2A4A] p-4 rounded-xl border border-blue-900 mb-6 relative">
-      <h3 className="text-gray-300 text-sm font-semibold mb-3">
+    <div className="hud-panel p-4 mb-6 relative">
+      <h3 className="text-ink-dim text-xs font-mono uppercase tracking-wider mb-3">
         Global Threat Origin Map
       </h3>
 
@@ -29,12 +29,12 @@ function ThreatMap({ points }) {
               <Geography
                 key={geo.rsmKey}
                 geography={geo}
-                fill="#1e3a5f"
-                stroke="#0a1a30"
+                fill="#141C28"
+                stroke="#070B12"
                 strokeWidth={0.5}
                 style={{
                   default: { outline: "none" },
-                  hover: { outline: "none", fill: "#2a4a75" },
+                  hover: { outline: "none", fill: "#1C2836" },
                   pressed: { outline: "none" },
                 }}
               />
@@ -51,9 +51,9 @@ function ThreatMap({ points }) {
           >
             <circle
               r={5}
-              fill={severityColor[point.severity] || "#3B82F6"}
-              stroke="#fff"
-              strokeWidth={0.7}
+              fill={severityColor[point.severity] || "#2DD4C8"}
+              stroke="#070B12"
+              strokeWidth={1}
               opacity={0.9}
               style={{ cursor: "pointer" }}
             />
@@ -62,33 +62,33 @@ function ThreatMap({ points }) {
       </ComposableMap>
 
       {hovered && (
-        <div className="absolute top-14 right-4 bg-[#050B18] border border-cyan-800 rounded-lg px-3 py-2 shadow-lg flex items-center gap-2 z-10">
+        <div className="absolute top-14 right-4 bg-void border border-signal/40 px-3 py-2 shadow-lg flex items-center gap-2 z-10">
           {hovered.country_code && (
             <img
               src={`https://flagcdn.com/w40/${hovered.country_code.toLowerCase()}.png`}
               alt={hovered.country}
-              className="w-6 h-4 rounded-sm border border-gray-700"
+              className="w-6 h-4 border border-line"
             />
           )}
           <div>
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-medium text-ink">
               {hovered.city ? `${hovered.city}, ` : ""}
               {hovered.country}
             </p>
-            <p className="text-xs text-gray-400">{hovered.event}</p>
-            <p className="text-xs text-gray-500 font-mono">{hovered.ip}</p>
+            <p className="text-xs text-ink-dim font-mono">{hovered.event}</p>
+            <p className="text-xs text-ink-dim font-mono">{hovered.ip}</p>
           </div>
         </div>
       )}
 
-      <div className="flex gap-4 mt-3 text-xs text-gray-400">
+      <div className="flex gap-4 mt-3 text-xs font-mono text-ink-dim">
         {Object.entries(severityColor).map(([sev, color]) => (
-          <div key={sev} className="flex items-center gap-1">
+          <div key={sev} className="flex items-center gap-1.5">
             <span
-              className="w-2 h-2 rounded-full inline-block"
+              className="w-2 h-2 inline-block"
               style={{ backgroundColor: color }}
             />
-            <span className="capitalize">{sev}</span>
+            <span className="uppercase">{sev}</span>
           </div>
         ))}
       </div>
