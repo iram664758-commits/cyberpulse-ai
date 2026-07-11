@@ -10,6 +10,7 @@ import BlockedIPs from "./pages/BlockedIPs";
 import ThreatDetection from "./pages/ThreatDetection";
 import AIAnalysisCenter from "./pages/AIAnalysisCenter";
 import Reports from "./pages/Reports";
+import ThreatIntel from "./pages/ThreatIntel";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -80,6 +81,14 @@ function App() {
           element={
             <ProtectedRoute>
               <Reports />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/threat-intel"
+          element={
+            <ProtectedRoute>
+              <ThreatIntel />
             </ProtectedRoute>
           }
         />
