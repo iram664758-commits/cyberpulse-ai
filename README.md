@@ -3,7 +3,12 @@
 An AI-powered Security Operations Center (SOC) platform that simulates real-world threat detection, incident analysis, and automated response workflows — built as a full-stack cybersecurity project.
 
 ![Status](https://img.shields.io/badge/status-active-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
+## 🔗 Live Demo
 
+- **Live App:** [https://cyberpulse-ai-u33a.vercel.app](https://cyberpulse-ai-u33a.vercel.app)
+- **API Docs:** [https://cyberpulse-ai.onrender.com/docs](https://cyberpulse-ai.onrender.com/docs)
+
+> Note: the backend runs on a free-tier instance and may take 30–60 seconds to wake up on first load after inactivity.
 ## Overview
 
 CyberPulse AI replicates core SIEM (Security Information and Event Management) functionality — the kind of platform used in real Security Operations Centers to monitor, detect, and respond to cyber threats. It combines a real-time log ingestion pipeline, rule-based threat detection mapped to the MITRE ATT&CK framework, and genuine LLM-powered incident analysis into a single enterprise-styled dashboard.
