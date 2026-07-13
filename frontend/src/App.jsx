@@ -11,6 +11,8 @@ import ThreatDetection from "./pages/ThreatDetection";
 import AIAnalysisCenter from "./pages/AIAnalysisCenter";
 import Reports from "./pages/Reports";
 import ThreatIntel from "./pages/ThreatIntel";
+import Settings from "./pages/Settings";
+import Support from "./pages/Support";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -89,6 +91,22 @@ function App() {
           element={
             <ProtectedRoute>
               <ThreatIntel />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <Settings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/support"
+          element={
+            <ProtectedRoute>
+              <Support />
             </ProtectedRoute>
           }
         />

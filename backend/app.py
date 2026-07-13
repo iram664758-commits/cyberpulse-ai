@@ -5,6 +5,7 @@ from routes.auth_routes import router as auth_router
 from routes.log_routes import router as log_router
 from routes.chat_routes import router as chat_router
 from routes.intel_routes import router as intel_router
+from routes.contact_routes import router as contact_router
 from utils.ws_manager import manager
 from auth.auth_utils import decode_access_token
 
@@ -22,6 +23,7 @@ app.include_router(auth_router)
 app.include_router(log_router)
 app.include_router(chat_router)
 app.include_router(intel_router)
+app.include_router(contact_router)
 
 
 @app.on_event("startup")
