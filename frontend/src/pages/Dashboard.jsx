@@ -12,6 +12,15 @@ const severityBadge = {
   critical: "text-critical border-critical/50 bg-critical/15",
 };
 
+function getWsUrl() {
+  const apiUrl = import.meta.env.VITE_API_URL;
+  if (apiUrl) {
+    const wsBase = apiUrl.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
+    return `${wsBase}/ws/logs`;
+  }
+  return "ws://127.0.0.1:8000/ws/logs";
+}
+
 function Dashboard() {
   const [logs, setLogs] = useState([]);
   const [alerts, setAlerts] = useState([]);
@@ -78,7 +87,8 @@ function Dashboard() {
     const token = localStorage.getItem("cyberpulse_token");
     if (!token) return;
 
-    const ws = new WebSocket(`ws://127.0.0.1:8000/ws/logs?token=${token}`);
+    const wsUrl = getWsUrl() + "?token=" + token;
+    const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
     ws.onopen = () => setLiveConnected(true);
