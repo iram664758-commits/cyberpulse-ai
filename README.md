@@ -120,7 +120,7 @@ cyberpulse-ai/
 
 ## Author
 
-Built by Iram as a full-stack cybersecurity portfolio project.
+Built by Iram as a full-stack cybersecurity project for internship and portfolio project.
 
 ## License
 
