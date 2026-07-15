@@ -87,7 +87,41 @@ App available at `http://localhost:5173`
 
 ## Screenshots
 
-*(Add screenshots here — Login page, Dashboard, Threat Map, AI Analysis)*
+### Landing Page
+![Landing Page](./screenshots/landing-page.png)
+
+### Login
+![Login](./screenshots/login.png)
+
+### SOC Dashboard
+![Dashboard](./screenshots/dashboard.png)
+
+### Threat Detection — Event Log
+![Threat Detection](./screenshots/threat-detection.png)
+
+### AI Analysis Center
+![AI Analysis Center](./screenshots/ai-analysis-center.png)
+
+### Incident Tickets
+![Incident Tickets](./screenshots/incident-tickets.png)
+
+### Blocked IPs
+![Blocked IPs](./screenshots/blocked-ips.png)
+
+### Threat Map
+![Threat Map](./screenshots/threat-map.png)
+
+### Reports & Analytics
+![Reports & Analytics](./screenshots/reports-analytics.png)
+
+### SOC Assistant
+![SOC Assistant](./screenshots/soc-assistant.png)
+
+### Settings
+![Settings](./screenshots/settings.png)
+
+### Contact & Support
+![Contact & Support](./screenshots/contact-support.png)
 
 ## Project Structure
 cyberpulse-ai/
